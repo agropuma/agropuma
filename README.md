@@ -2,8 +2,9 @@
 
 Dashboard kendali **AGROPUMA 1**: pengusir burung dan lampu wereng untuk satu petak sawah.
 
-Nama produk sementara masih AGROPUMA. Seluruh teks identitas produk diambil dari satu
-file, `src/lib/branding.ts`, jadi saat nama final ditentukan cukup ubah file itu.
+Nama produk: **AGROPUMA** (Agrotech Pengusir Hama). Seluruh teks identitas produk
+diambil dari satu file, `src/lib/branding.ts`, jadi saat nama berubah cukup ubah
+file itu.
 
 ## Isi sistem
 
