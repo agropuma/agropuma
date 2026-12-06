@@ -1,0 +1,29 @@
+name: Deploy ke Vercel
+
+# Repo dimiliki akun agropuma, sedangkan project Vercel ada di akun pribadi.
+# Integrasi Git Vercel tidak bisa membaca repo milik akun lain, jadi deploy
+# dijalankan dari sini memakai token Vercel yang disimpan sebagai secret.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Deploy production
+        run: npx --yes vercel@latest deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
