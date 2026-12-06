@@ -8,6 +8,10 @@ create table if not exists public.agropuma_store (
   updated_at timestamptz not null default now()
 );
 
--- RLS aktif tanpa policy: hanya service_role yang dipakai server Vercel bisa
--- membaca dan menulis. Kunci anon di browser tidak bisa menyentuh tabel ini.
+-- Hanya service_role yang boleh menyentuh tabel ini. Kunci rahasia itu hidup di
+-- server Vercel, tidak pernah dikirim ke browser.
+grant select, insert, update, delete on public.agropuma_store to service_role;
+
+-- RLS aktif tanpa policy, jadi kunci publishable (anon) tidak bisa membaca atau
+-- menulis apa pun walaupun tabelnya ada.
 alter table public.agropuma_store enable row level security;
