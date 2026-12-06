@@ -15,7 +15,11 @@ store[HOLDER_KEY] = holder;
 
 // Data lokal untuk mode tanpa Firebase. Satu berkas JSON di folder proyek,
 // supaya heartbeat dan jadwal tetap hidup setelah server dev restart.
-const FILE = path.join(process.cwd(), ".data", "agropuma.json");
+// Di Vercel folder proyek hanya bisa dibaca, jadi pakai /tmp yang bisa ditulis.
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "agropuma")
+  : path.join(process.cwd(), ".data");
+const FILE = path.join(DATA_DIR, "agropuma.json");
 
 async function load(): Promise<Json> {
   if (holder.cache) return holder.cache;
