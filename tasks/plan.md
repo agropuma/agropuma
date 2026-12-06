@@ -250,7 +250,7 @@ mencetak hasilnya ke Serial. Tidak menyentuh DS3231.
 
 **Dependencies:** None
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -272,7 +272,7 @@ tampilan normal.
 
 **Dependencies:** Task 1
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -296,7 +296,7 @@ mati, mode dan jam ditulis `MODE ?` dan `--:--`.
 
 **Dependencies:** Task 2
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -327,7 +327,7 @@ kemudian cari kelipatan berikutnya setelah menit sekarang.
 
 **Dependencies:** Task 3
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Medium (1 file, dua baris dan satu perhitungan)
 
@@ -350,7 +350,7 @@ bunyi ini selesai.
 
 **Dependencies:** Task 4
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -381,7 +381,7 @@ Kata "kembali" tidak dipakai karena tidak menjelaskan apa yang kembali.
 
 **Dependencies:** Task 5
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -405,7 +405,7 @@ putus, lalu server tidak terjawab. Tidak berkedip dan tidak bergantian.
 
 **Dependencies:** Task 6
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -427,7 +427,7 @@ tanpa `delay()`.
 
 **Dependencies:** Task 7
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 
@@ -481,7 +481,7 @@ Serial, jadwal otomatis, override, heartbeat, dan antrean perintah tetap sama.
 
 **Dependencies:** Task 9
 
-**Files likely touched:** `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino`
+**Files likely touched:** `firmware/AGROPUMA/AGROPUMA.ino`
 
 **Estimated scope:** Small (1 file)
 

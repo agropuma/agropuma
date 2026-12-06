@@ -12,7 +12,7 @@ file, `src/lib/branding.ts`, jadi saat nama final ditentukan cukup ubah file itu
 | `src/app` | Halaman beranda (keadaan alat + kendali manual) dan pengaturan |
 | `src/app/api` | Jembatan antara dashboard dan Firebase |
 | `src/lib` | Jadwal mode, penyimpanan Firebase, notifikasi Telegram |
-| `firmware/AGROPUMA_LOCAL` | Firmware ESP32 untuk server lokal |
+| `firmware/AGROPUMA` | Firmware ESP32 untuk server lokal |
 
 Alur data:
 
@@ -91,7 +91,7 @@ kosong, dashboard tetap berjalan tanpa notifikasi.
 
 ## Firmware
 
-Buka `firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino` di Arduino IDE. Di bagian atas file:
+Buka `firmware/AGROPUMA/AGROPUMA.ino` di Arduino IDE. Di bagian atas file:
 
 ```cpp
 #define WIFI_SSID     "Shell Ecomarathon"

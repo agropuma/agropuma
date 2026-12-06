@@ -1,7 +1,7 @@
 # Todo: LCD I2C 20x4 AGROPUMA
 
 Rencana lengkap: [plan.md](plan.md). Kode sudah ditulis di
-`firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino` dan compile bersih. Yang belum bisa
+`firmware/AGROPUMA/AGROPUMA.ino` dan compile bersih. Yang belum bisa
 dicentang adalah butir yang harus dilihat langsung di alat, karena belum ada LCD
 terpasang di meja kerja.
 
