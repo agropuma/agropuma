@@ -449,6 +449,11 @@ lebih panjang, RAM tidak berubah.
 `Global variables use 55432 bytes (16%)`. Tambahan 12 byte untuk percobaan
 penyetelan RTC 1 menit setelah WiFi tersambung.
 
+**Hasil setelah pindah ke HTTPS Vercel:** `Sketch uses 1192337 bytes (90%)`,
+`Global variables use 55616 bytes (16%)`. Kenaikan 90644 byte berasal dari stack
+TLS (`WiFiClientSecure` + mbedTLS). Sisa ruang flash 118383 byte, jadi penambahan
+fitur berikutnya perlu memangkas sesuatu atau memakai skema partisi lain.
+
 **Acceptance criteria:**
 - [x] Compile sukses tanpa error
 - [x] Pemakaian flash di bawah 90%

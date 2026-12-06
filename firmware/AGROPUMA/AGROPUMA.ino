@@ -11,15 +11,15 @@
 // =====================================================
 // KONFIGURASI PRODUK - UBAH DI SINI SAJA
 // =====================================================
-// Alat harus berada di jaringan WiFi yang sama dengan komputer
-// yang menjalankan dashboard.
+// Alat cukup terhubung ke internet lewat WiFi mana pun yang tersedia.
+// Jam tetap memakai RTC, internet hanya untuk sinkronisasi dan kendali.
 #define WIFI_SSID     "Shell Ecomarathon"
 #define WIFI_PASSWORD "nopassword"
 
-// 0 = HTTP ke LAN (uji lokal, dipakai sekarang)
-// 1 = HTTPS ke domain cloud (setelah dashboard di-deploy)
-#define USE_TLS 0
-#define CLOUD_BASE_URL "http://192.168.1.17:3000"
+// 0 = HTTP ke server lokal (LAN)
+// 1 = HTTPS ke domain cloud (dipakai sekarang)
+#define USE_TLS 1
+#define CLOUD_BASE_URL "https://agropuma.vercel.app"
 
 #if USE_TLS
 #include <WiFiClientSecure.h>
@@ -50,9 +50,14 @@ WebServer server(80);
 unsigned long lastHeartbeat = 0;
 const long heartbeatInterval = 30000;
 
-// Polling command cloud
+// Polling command cloud. Lewat HTTPS tiap permintaan membuka sesi TLS baru,
+// jadi jaraknya dilonggarkan supaya tidak membebani alat dan kuota Vercel.
 unsigned long lastCommandPoll = 0;
+#if USE_TLS
+const long commandPollInterval = 5000;
+#else
 const long commandPollInterval = 2000;
+#endif
 
 // Sinkronisasi jam RTC dari server (WIB = UTC+7). Dicek saat boot lalu
 // setiap 6 jam supaya jadwal pengusir burung tetap tepat.

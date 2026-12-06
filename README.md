@@ -13,7 +13,7 @@ file itu.
 | `src/app` | Halaman beranda (keadaan alat + kendali manual) dan pengaturan |
 | `src/app/api` | Jembatan antara dashboard dan Firebase |
 | `src/lib` | Jadwal mode, penyimpanan Firebase, notifikasi Telegram |
-| `firmware/AGROPUMA` | Firmware ESP32 untuk server lokal |
+| `firmware/AGROPUMA` | Firmware ESP32 untuk dashboard cloud |
 
 Alur data:
 
@@ -98,24 +98,21 @@ Buka `firmware/AGROPUMA/AGROPUMA.ino` di Arduino IDE. Di bagian atas file:
 #define WIFI_SSID     "Shell Ecomarathon"
 #define WIFI_PASSWORD "nopassword"
 
-#define USE_TLS 0
-#define CLOUD_BASE_URL "http://192.168.1.8:3000"
-```
-
-- `WIFI_SSID` dan `WIFI_PASSWORD`: jaringan tempat alat dipasang.
-- `CLOUD_BASE_URL`: alamat komputer yang menjalankan `npm run dev`. Ganti IP bila
-  IP komputer berubah (`ipconfig`).
-- Setelah dashboard di-deploy ke domain HTTPS, ubah dua baris terakhir menjadi:
-
-```cpp
 #define USE_TLS 1
-#define CLOUD_BASE_URL "https://domain-anda.com"
+#define CLOUD_BASE_URL "https://agropuma.vercel.app"
 ```
 
-Board: **ESP32 Dev Module**. Library: **RTClib** (Adafruit).
+- `WIFI_SSID` dan `WIFI_PASSWORD`: jaringan WiFi di lokasi alat. Alat tidak perlu
+  satu jaringan dengan komputer, cukup punya internet.
+- `CLOUD_BASE_URL`: alamat dashboard. Untuk menguji ke server lokal, pakai
+  `USE_TLS 0` dan `http://<IP-komputer>:3000`.
+- Jam tetap memakai RTC DS3231. Internet hanya dipakai untuk menyetel jam dan
+  mengirim perintah, jadi jadwal tetap berjalan saat WiFi putus.
 
-Catatan: Windows Firewall harus mengizinkan koneksi masuk ke port 3000, kalau
-tidak heartbeat dari ESP32 akan ditolak.
+Board: **ESP32 Dev Module**. Library: **RTClib** (Adafruit), **LiquidCrystal_I2C**.
+
+Catatan: build HTTPS memakai TLS, jadi flash terpakai sekitar 90%. Kalau ingin
+menambah fitur, pertimbangkan memangkas library atau memakai skema partisi lain.
 
 ## Ganti nama produk
 
