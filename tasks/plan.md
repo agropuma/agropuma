@@ -441,6 +441,10 @@ RAM, dibandingkan dengan 1098457 byte (83%) dan 55336 byte (16%) sebelum LCD.
 `arduino-cli 1.6.0`, core `esp32:esp32 4.0.0`, FQBN `esp32:esp32:esp32`,
 library dibaca dari `Documents\Arduino\libraries`.
 
+**Hasil setelah ganti nama ke AGROPUMA:** `Sketch uses 1101681 bytes (84%)`,
+`Global variables use 55432 bytes (16%)`. Selisih +32 byte flash dari nama yang
+lebih panjang, RAM tidak berubah.
+
 **Acceptance criteria:**
 - [x] Compile sukses tanpa error
 - [x] Pemakaian flash di bawah 90%
