@@ -28,3 +28,6 @@ next-env.d.ts.bak
 
 # firmware build output
 firmware/**/build/
+
+.vercel
+.env*

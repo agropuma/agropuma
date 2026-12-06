@@ -965,6 +965,9 @@ void setup() {
     sendHeartbeatToCloud();
   } else {
     Serial.println("\n[WIFI] Gagal terhubung!");
+    // Tanpa internet RTC tetap jalan dari baterai. Begitu WiFi tersambung,
+    // jam langsung disinkronkan: cek lagi 1 menit kemudian, bukan 6 jam.
+    lastRtcSync = millis() - (rtcSyncInterval - 60000UL);
   }
 
   server.on("/status", handleGetStatus);
