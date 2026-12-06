@@ -454,6 +454,11 @@ penyetelan RTC 1 menit setelah WiFi tersambung.
 TLS (`WiFiClientSecure` + mbedTLS). Sisa ruang flash 118383 byte, jadi penambahan
 fitur berikutnya perlu memangkas sesuatu atau memakai skema partisi lain.
 
+**Hasil setelah sinkronisasi lintas perangkat:** `Sketch uses 1192925 bytes (91%)`,
+`Global variables use 55616 bytes (16%)`. Tambahan 588 byte untuk `mode` dan
+`override` di heartbeat. Heartbeat dipadatkan ke 10 detik dan jadwal diambil
+tiap 1 menit. Sisa ruang flash 117795 byte.
+
 **Acceptance criteria:**
 - [x] Compile sukses tanpa error
 - [x] Pemakaian flash di bawah 90%

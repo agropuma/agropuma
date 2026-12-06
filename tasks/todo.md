@@ -41,3 +41,13 @@ terpasang di meja kerja.
 - [x] Perintah `BIRD`, `LED_ON`, `LED_OFF`, `ALL_OFF` masih berperilaku sama
 - [x] Jadwal otomatis tetap memakai rumus yang sama
 - [ ] Pengguna menyetujui hasil di alat
+## Pekerjaan sesudah LCD: satu keadaan untuk semua perangkat
+
+- [x] Heartbeat alat dipadatkan dari 30 detik ke 10 detik
+- [x] Alat melaporkan `mode` (SIANG/MALAM) dan `override` (detik sisa) di heartbeat
+- [x] Dashboard memakai `mode` dan `override` dari alat, bukan hitungan `localStorage`
+- [x] Jadwal di alat diambil tiap 1 menit (gagal: ulangi 20 detik)
+- [x] Jam panel ditulis `18:40`, tanpa detik
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build`, `arduino-cli compile` semuanya 0
+- [ ] Firmware baru diunggah ke ESP32 lewat Arduino IDE (USB), belum dikerjakan di sesi ini
+- [ ] Dicek di dua perangkat sekaligus oleh pengguna
