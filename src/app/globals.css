@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* =====================================================
+   SISTEM WARNA
+   Palet diambil dari sawah, bukan dari template: hijau padi
+   sebagai warna utama, jerami sebagai aksen tunggal, dan
+   kertas jerami sebagai latar. Tiga tingkat permukaan dipakai
+   untuk hierarki: panel gelap (instrumen), kartu putih
+   (kendali), dan kertas (kerangka halaman).
+   ===================================================== */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-field: var(--field);
+  --color-field-soft: var(--field-soft);
+  --color-straw: var(--straw);
+  --color-clay: var(--clay);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+
+  --color-hero: var(--hero-bg);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-soft: var(--hero-soft);
+  --color-hero-line: var(--hero-line);
+  --color-hero-accent: var(--hero-accent);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius adalah alat hierarki, bukan hiasan: instrumen paling
+     besar, kartu sedang, kontrol paling kecil. */
+  --radius-hero: 22px;
+  --radius-panel: 16px;
+  --radius-control: 12px;
+}
+
+:root {
+  --paper: #f5f2e7;
+  --paper-2: #eae5d4;
+  --surface: #fffdf6;
+  --surface-2: #f7f4e7;
+  --line: #ddd5be;
+  --line-strong: #8b8471;
+  --ink: #14231a;
+  --ink-soft: #4b5a45;
+  --field: #235639;
+  --field-soft: #e3ead4;
+  --straw: #85560d;
+  --clay: #9c3a26;
+  --action: #235639;
+  --action-ink: #ffffff;
+  --danger: #9c3a26;
+  --danger-ink: #ffffff;
+
+  --hero-bg: #142f1f;
+  --hero-ink: #f7f4e4;
+  --hero-soft: #bccbae;
+  --hero-line: #2f4a35;
+  --hero-accent: #dcb75f;
+}
+
+/* Mode malam bukan tema pilihan pengguna. Nilai ini mengikuti mode
+   perangkat yang sebenarnya dibaca dari RTC, jadi tampilan ikut
+   berubah saat alat benar-benar masuk mode malam. */
+[data-mode="night"] {
+  --paper: #101a14;
+  --paper-2: #16241c;
+  --surface: #182a20;
+  --surface-2: #142018;
+  --line: #2b4032;
+  --line-strong: #7b8c7d;
+  --ink: #eef2e4;
+  --ink-soft: #a3b39d;
+  --field: #8cc194;
+  --field-soft: #1e3226;
+  --straw: #e5b761;
+  --clay: #e2907c;
+  --action: #8cc194;
+  --action-ink: #0d1f15;
+  --danger: #e2907c;
+  --danger-ink: #2a0f0a;
+
+  /* Di halaman gelap, instrumen dibuat sedikit lebih terang dari
+     kertas supaya tetap terbaca sebagai lapisan atas. */
+  --hero-bg: #1c3226;
+  --hero-ink: #f0f4e6;
+  --hero-soft: #aabc9f;
+  --hero-line: #334f3d;
+  --hero-accent: #e8c473;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* Geseran mendatar dipakai menu, jadi browser tidak boleh mengurainya
+     sebagai gulir atau gestur kembali. Gulir tegak dan cubit tetap asli. */
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
+/* Angka waktu dibaca sekilas, jadi lebarnya harus rata. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Satu garis jerami sebagai penanda bagian, pengganti kotak berwarna. */
+.straw-rule {
+  height: 3px;
+  width: 28px;
+  border-radius: 999px;
+  background: var(--straw);
+}
+
+/* =====================================================
+   LATAR HALAMAN
+   Butiran halus di seluruh bidang sebagai penanda kertas,
+   bukan layar plastik. Petak sawahnya sendiri digambar oleh
+   komponen FieldPlots sebagai blok-blok bersudut, bukan garis
+   mengalir. Lapisan ini tidak menambah tinggi halaman.
+   ===================================================== */
+.app-bg {
+  position: relative;
+  background-color: var(--paper);
+}
+
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+button,
+a,
+summary,
+select,
+label[for],
+[role="button"] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--field);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Fokus di dalam instrumen gelap butuh cincin yang terang. */
+.on-hero a:focus-visible,
+.on-hero button:focus-visible,
+.on-hero [role="button"]:focus-visible,
+.on-hero select:focus-visible {
+  outline-color: var(--hero-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

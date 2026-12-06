@@ -1,0 +1,43 @@
+# Todo: LCD I2C 20x4 AGROPUMA
+
+Rencana lengkap: [plan.md](plan.md). Kode sudah ditulis di
+`firmware/AGROPUMA_LOCAL/AGROPUMA_LOCAL.ino` dan compile bersih. Yang belum bisa
+dicentang adalah butir yang harus dilihat langsung di alat, karena belum ada LCD
+terpasang di meja kerja.
+
+## Phase 1: Fondasi bus dan deteksi
+- [x] Task 1: Deteksi LCD di bus I2C tanpa mengganggu DS3231
+- [x] Task 2: Inisialisasi dan tulis teks uji sekali saat boot
+
+## Checkpoint: Fondasi (menunggu alat)
+- [ ] Serial mencetak alamat LCD yang ditemukan
+- [ ] DS3231 tetap terbaca setelah LCD aktif
+- [ ] Firmware tetap boot normal saat LCD dicabut
+
+## Phase 2: Empat baris inti
+- [x] Task 3: Judul dan baris mode
+- [x] Task 4: Baris alat aktif dan perubahan berikutnya
+
+## Checkpoint: Tampilan inti (menunggu alat)
+- [ ] Keempat baris pas 20 kolom, tidak terpotong
+- [ ] Mode siang dan malam berganti sesuai `dayStartHour` / `dayEndHour`
+
+## Phase 3: Keadaan hidup dan peringatan
+- [x] Task 5: Keadaan saat berbunyi
+- [x] Task 6: Tandai override lampu manual
+- [x] Task 7: Baris 1 berganti saat RTC, WiFi, atau server bermasalah
+
+## Checkpoint: Kelengkapan (menunggu alat)
+- [ ] Semua keadaan pada tabel spesifikasi pernah terlihat di layar
+- [ ] Tidak ada teks terpotong di semua keadaan
+
+## Phase 4: Efisiensi dan bukti
+- [x] Task 8: Render hanya baris berubah, tiap 500 ms
+- [x] Task 9: Compile dan bandingkan ukuran flash
+- [x] Task 10: Pastikan kontrol tidak berubah (Compare-Object terhadap firmware PMM; uji Serial menunggu upload)
+
+## Checkpoint: Selesai
+- [x] `arduino-cli compile` sukses, ukuran flash tercatat
+- [x] Perintah `BIRD`, `LED_ON`, `LED_OFF`, `ALL_OFF` masih berperilaku sama
+- [x] Jadwal otomatis tetap memakai rumus yang sama
+- [ ] Pengguna menyetujui hasil di alat
