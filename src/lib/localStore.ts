@@ -36,6 +36,9 @@ function supabaseHeaders() {
     apikey: SUPABASE_KEY,
     Authorization: `Bearer ${SUPABASE_KEY}`,
     "Content-Type": "application/json",
+    // Supabase menolak kunci rahasia bila permintaan terlihat berasal dari
+    // browser. Tandai jelas sebagai server supaya tidak salah dideteksi.
+    "User-Agent": "agropuma-server/1.0",
   };
 }
 
