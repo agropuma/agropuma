@@ -445,6 +445,10 @@ library dibaca dari `Documents\Arduino\libraries`.
 `Global variables use 55432 bytes (16%)`. Selisih +32 byte flash dari nama yang
 lebih panjang, RAM tidak berubah.
 
+**Hasil setelah perbaikan jam RTC:** `Sketch uses 1101693 bytes (84%)`,
+`Global variables use 55432 bytes (16%)`. Tambahan 12 byte untuk percobaan
+penyetelan RTC 1 menit setelah WiFi tersambung.
+
 **Acceptance criteria:**
 - [x] Compile sukses tanpa error
 - [x] Pemakaian flash di bawah 90%
