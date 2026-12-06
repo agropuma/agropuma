@@ -3,7 +3,7 @@ type ClockSource = "rtc" | "ntp" | "device";
 type ModePanelProps = {
   /** Mode yang sedang berlaku. Null hanya sesaat sebelum jam tersedia. */
   mode: "Siang" | "Malam" | null;
-  /** Jam sistem berjalan, bentuk 08:30:15. */
+  /** Jam sistem berjalan, bentuk 08:30. */
   clock: string;
   clockSource: ClockSource | null;
   online: boolean;

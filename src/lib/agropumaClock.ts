@@ -20,11 +20,10 @@ export function parseDeviceRtc(value: string): number | null {
   return epoch > Date.UTC(2023, 10, 1) ? epoch : null;
 }
 
-/** Jam WIB berbentuk 08:30:15, dipakai untuk angka besar di panel. */
+/** Jam WIB berbentuk 08:30, dipakai untuk angka besar di panel. */
 export function formatWibClock(epochMs: number): string {
   const date = new Date(epochMs + WIB_OFFSET_MS);
   const hour = String(date.getUTCHours()).padStart(2, "0");
   const minute = String(date.getUTCMinutes()).padStart(2, "0");
-  const second = String(date.getUTCSeconds()).padStart(2, "0");
-  return `${hour}:${minute}:${second}`;
+  return `${hour}:${minute}`;
 }

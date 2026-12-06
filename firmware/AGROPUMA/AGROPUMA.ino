@@ -46,9 +46,10 @@ const char* scheduleUrl = CLOUD_BASE_URL "/api/agropuma/schedule";
 
 WebServer server(80);
 
-// Heartbeat cloud setiap 30 detik
+// Heartbeat cloud setiap 10 detik. Dashboard membaca keadaan alat dari sini,
+// jadi makin rapat makin cepat semua perangkat menampilkan hal yang sama.
 unsigned long lastHeartbeat = 0;
-const long heartbeatInterval = 30000;
+const long heartbeatInterval = 10000;
 
 // Polling command cloud. Lewat HTTPS tiap permintaan membuka sesi TLS baru,
 // jadi jaraknya dilonggarkan supaya tidak membebani alat dan kuota Vercel.
@@ -65,10 +66,11 @@ unsigned long lastRtcSync = 0;
 const long rtcSyncInterval = 21600000;
 const long timezoneOffsetSeconds = 7 * 3600;
 
-// Jadwal diambil dari server tiap 5 menit agar perubahan dashboard cepat
-// sampai ke alat tanpa upload firmware ulang.
+// Jadwal diambil dari server tiap 1 menit agar perubahan dashboard cepat
+// sampai ke alat tanpa upload firmware ulang. Kalau gagal, ulangi 20 detik lagi.
 unsigned long lastScheduleFetch = 0;
-const long scheduleFetchInterval = 300000;
+const long scheduleFetchInterval = 60000;
+const long scheduleRetryInterval = 20000;
 
 // =====================================================
 // PIN RELAY / AKTUATOR - TIDAK DIUBAH
@@ -109,7 +111,7 @@ const long scheduleFetchInterval = 300000;
 // =====================================================
 // Default: Mode Siang 06:00 - 18:00, Mode Malam 18:00 - 06:00.
 // Firmware mengambil jadwal dari /api/agropuma/schedule saat boot dan tiap
-// 5 menit, lalu menyimpannya di NVS agar tetap dipakai saat offline.
+// 1 menit, lalu menyimpannya di NVS agar tetap dipakai saat offline.
 int dayStartHour = 6;
 int dayEndHour = 18;
 
@@ -555,6 +557,20 @@ void sendHeartbeatToCloud() {
   payload += "\"buzzer\":\"" + String(buzzerState ? "ON" : "OFF") + "\",";
   payload += "\"motor\":\"" + String(motorState ? "ON" : "OFF") + "\",";
   payload += "\"birdRepeller\":\"" + String(birdRepellerActive ? "RUNNING" : "IDLE") + "\",";
+
+  // Mode dan sisa kontrol manual ikut dilaporkan supaya dashboard di perangkat
+  // mana pun memakai nilai yang sama dengan alat, bukan hitungan sendiri.
+  String modeText = "";
+  if (rtcAvailable) {
+    modeText = isDayHour(rtc.now().hour()) ? "SIANG" : "MALAM";
+  }
+  long overrideRemainMs = 0;
+  if (ledOverrideActive) {
+    overrideRemainMs = (long)LED_OVERRIDE_DURATION - (long)(millis() - ledOverrideStart);
+    if (overrideRemainMs < 0) overrideRemainMs = 0;
+  }
+  payload += "\"mode\":\"" + modeText + "\",";
+  payload += "\"override\":" + String((overrideRemainMs + 999) / 1000) + ",";
   payload += "\"online\":true";
   payload += "}";
 
@@ -1015,11 +1031,11 @@ void loop() {
     }
   }
 
-  // Ambil jadwal terbaru tiap 5 menit. Kalau gagal, coba lagi 1 menit lagi.
+  // Ambil jadwal terbaru tiap 1 menit. Kalau gagal, coba lagi 20 detik lagi.
   if (millis() - lastScheduleFetch >= scheduleFetchInterval) {
     lastScheduleFetch = millis();
     if (!fetchScheduleFromServer()) {
-      lastScheduleFetch = millis() - (scheduleFetchInterval - 60000UL);
+      lastScheduleFetch = millis() - (scheduleFetchInterval - scheduleRetryInterval);
     }
   }
 

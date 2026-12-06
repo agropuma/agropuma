@@ -64,6 +64,14 @@ export default function HomePage() {
   const [showBirdModal, setShowBirdModal] = useState(false);
   const [showLampModal, setShowLampModal] = useState(false);
 
+  // Mode dan sisa kontrol manual berasal dari heartbeat alat, bukan dari
+  // hitungan atau cache perangkat yang sedang dibuka. Karena itu semua
+  // perangkat menampilkan nilai yang sama.
+  const [deviceMode, setDeviceMode] = useState<"Siang" | "Malam" | null>(null);
+  const [overrideSeconds, setOverrideSeconds] = useState(0);
+  const [overrideSeenAt, setOverrideSeenAt] = useState(0);
+  const overrideConfirmed = useRef(false);
+
   // Jam berjalan tiap detik. Epoch dasar berasal dari RTC atau server, jadi
   // tampilan tidak bergantung pada jam ponsel pengguna.
   useEffect(() => {
@@ -116,55 +124,32 @@ export default function HomePage() {
     clockBaseUsed && nowMs > clockBaseUsed.at ? nowMs - clockBaseUsed.at : 0;
   const systemClock = clockBaseUsed
     ? formatWibClock(clockBaseUsed.epoch + elapsedMs)
-    : "--:--:--";
-  const systemHourMinute = clockBaseUsed ? systemClock.slice(0, 5) : null;
+    : "--:--";
+  const systemHourMinute = clockBaseUsed ? systemClock : null;
 
-  const currentMode = systemHourMinute ? getAgropumaMode(systemHourMinute, agropumaSchedule) : "Malam";
+  const scheduledMode = systemHourMinute
+    ? getAgropumaMode(systemHourMinute, agropumaSchedule)
+    : "Malam";
+  // Selama alat melapor, mode alat yang dipakai. Jadwal di halaman ini hanya
+  // berlaku saat alat offline atau firmware belum mengirim mode.
+  const currentMode = deviceMode ?? scheduledMode;
   const defaultLampState = currentMode === "Malam";
+
+  // Sisa kontrol manual dihitung dari detik yang dilaporkan alat, jadi semua
+  // perangkat menunjukkan angka yang sama dan berhenti pada saat yang sama.
+  const remainingSeconds =
+    overrideSeconds > 0 && nowMs > overrideSeenAt
+      ? Math.max(0, overrideSeconds - Math.floor((nowMs - overrideSeenAt) / 1000))
+      : overrideSeconds;
+  const manualOverride = remainingSeconds > 0;
   const nextBirdClock = systemHourMinute
     ? getNextBirdClock(systemHourMinute, agropumaSchedule) ?? "--:--"
     : "--:--";
 
-  // SINKRONISASI MANUAL OVERRIDE LINTAS PERANGKAT BERBASIS LOCALSTORAGE
-  const getStoredOverrideExpiry = () => {
-    if (typeof window === "undefined") return 0;
-    const expiry = Number(localStorage.getItem("agropuma1_overrideExpiresAt") || 0);
-    return Number.isFinite(expiry) && expiry > Date.now() ? expiry : 0;
-  };
-
-  const [manualOverride, setManualOverride] = useState(false);
-  const [overrideExpiresAt, setOverrideExpiresAt] = useState(0);
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
-
   const [showCountdown, setShowCountdown] = useState<boolean>(true);
   const lampAutoRestoreNotified = useRef(false);
   const lampManualOverrideConfirmed = useRef(false);
-  const lampAutoRestoreSyncUntil = useRef(0);
   const statusRequestInFlight = useRef(false);
-
-  const triggerOverride = (active: boolean) => {
-    const expiresAt = active ? Date.now() + 60_000 : 0;
-    setManualOverride(active);
-    setOverrideExpiresAt(expiresAt);
-    setRemainingSeconds(active ? 60 : 0);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("agropuma1_manualOverride", JSON.stringify(active));
-      localStorage.setItem("agropuma1_remainingSecs", JSON.stringify(active ? 60 : 0));
-      if (active) localStorage.setItem("agropuma1_overrideExpiresAt", String(expiresAt));
-      else localStorage.removeItem("agropuma1_overrideExpiresAt");
-    }
-  };
-
-  const clearOverride = () => {
-    setManualOverride(false);
-    setOverrideExpiresAt(0);
-    setRemainingSeconds(0);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("agropuma1_manualOverride", JSON.stringify(false));
-      localStorage.setItem("agropuma1_remainingSecs", JSON.stringify(0));
-      localStorage.removeItem("agropuma1_overrideExpiresAt");
-    }
-  };
 
   const notifyLampAutoRestored = () => {
     if (lampAutoRestoreNotified.current) return;
@@ -176,7 +161,7 @@ export default function HomePage() {
         deviceId: DEVICE_ID,
         type: "LAMP_AUTO_RESTORED",
         source: "agropuma1-manual-override-v2",
-        time: realtimeData.rtcTime || new Date().toLocaleTimeString("id-ID", { hour12: false }),
+        time: realtimeData.rtcTime || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
         mode: currentMode,
         automaticState: defaultLampState ? "menyala" : "mati",
         reason: "Waktu manual 1 menit sudah selesai",
@@ -194,7 +179,7 @@ export default function HomePage() {
         source: "agropuma1-manual-override-v2",
         command: "LED",
         parameter: lampOn ? "ON" : "OFF",
-        time: realtimeData.rtcTime || new Date().toLocaleTimeString("id-ID", { hour12: false }),
+        time: realtimeData.rtcTime || new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }),
         mode: currentMode,
         automaticState: defaultLampState ? "menyala" : "mati",
         manualAuto: returnedToAutomatic,
@@ -204,17 +189,6 @@ export default function HomePage() {
 
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "agropuma1_manualOverride" || e.key === "agropuma1_overrideExpiresAt") {
-        const expiry = getStoredOverrideExpiry();
-        setOverrideExpiresAt(expiry);
-        setManualOverride(expiry > 0);
-        setRemainingSeconds(expiry > 0 ? Math.ceil((expiry - Date.now()) / 1000) : 0);
-        if (!expiry && typeof window !== "undefined") {
-          localStorage.setItem("agropuma1_manualOverride", JSON.stringify(false));
-          localStorage.setItem("agropuma1_remainingSecs", JSON.stringify(0));
-          localStorage.removeItem("agropuma1_overrideExpiresAt");
-        }
-      }
       if (e.key === AGROPUMA_SCHEDULE_STORAGE_KEY && e.newValue !== null) {
         try {
           setAgropumaSchedule(JSON.parse(e.newValue));
@@ -226,37 +200,6 @@ export default function HomePage() {
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
-
-  // Timer hitung mundur otomatis tiap detik
-  useEffect(() => {
-    if (!manualOverride) return;
-
-    const timer = setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          if (lampManualOverrideConfirmed.current) {
-            notifyLampAutoRestored();
-          }
-          clearOverride();
-          lampManualOverrideConfirmed.current = false;
-          lampAutoRestoreSyncUntil.current = Date.now() + 30_000;
-          setRealtimeData((prevData: { rtcTime: string; ledStatus: boolean; birdStatus: boolean }) => ({
-            ...prevData,
-            ledStatus: defaultLampState,
-          }));
-          return 0;
-        }
-        const next = prev - 1;
-        if (typeof window !== "undefined") {
-          localStorage.setItem("agropuma1_remainingSecs", JSON.stringify(next));
-        }
-        return next;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [manualOverride, overrideExpiresAt]);
 
   useEffect(() => {
     if (!manualOverride) return;
@@ -292,19 +235,6 @@ export default function HomePage() {
       }
     }
 
-    // Hitungan kontrol manual dipulihkan setelah mount supaya render pertama
-    // tetap sama dengan server. Lewat dari kedaluwarsa berarti sudah selesai.
-    const expiry = Number(localStorage.getItem("agropuma1_overrideExpiresAt") || 0);
-    if (Number.isFinite(expiry) && expiry > Date.now()) {
-      setManualOverride(true);
-      setOverrideExpiresAt(expiry);
-      setRemainingSeconds(Math.ceil((expiry - Date.now()) / 1000));
-    } else {
-      localStorage.removeItem("agropuma1_overrideExpiresAt");
-      localStorage.setItem("agropuma1_manualOverride", JSON.stringify(false));
-      localStorage.setItem("agropuma1_remainingSecs", JSON.stringify(0));
-    }
-
     // Jadwal utama diambil dari server karena firmware memakai nilai yang
     // sama. localStorage hanya cadangan agar tampilan tidak kosong saat offline.
     const loadSchedule = () => {
@@ -322,9 +252,21 @@ export default function HomePage() {
         .catch(() => undefined);
     };
 
+    // Perangkat yang baru dibuka atau kembali ke depan langsung menyusul jadwal
+    // terbaru, jadi tampilannya tidak menunggu putaran polling berikutnya.
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") loadSchedule();
+    };
+
     loadSchedule();
     const interval = setInterval(loadSchedule, 60000);
-    return () => clearInterval(interval);
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    window.addEventListener("focus", refreshOnVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+      window.removeEventListener("focus", refreshOnVisible);
+    };
   }, []);
 
   useEffect(() => {
@@ -366,7 +308,7 @@ export default function HomePage() {
           // Alat tetap dianggap terhubung walaupun RTC-nya rusak. Nilai
           // "RTC_OFFLINE" dari firmware bukan alasan menyembunyikan data lain.
           const rtcEpoch = parseDeviceRtc(String(data.deviceData.rtc || ""));
-          const activeTime = rtcEpoch ? formatWibClock(rtcEpoch).slice(0, 5) : "";
+          const activeTime = rtcEpoch ? formatWibClock(rtcEpoch) : "";
 
           if (rtcEpoch) {
             setClockBase({ epoch: rtcEpoch, at: Date.now(), source: "rtc" });
@@ -378,50 +320,69 @@ export default function HomePage() {
             data.deviceData.buzzer === "ON" ||
             data.deviceData.motor === "ON";
 
-          // Override hanya boleh dimulai oleh aksi manual yang sudah mendapat
-          // ACK. Jangan membuat timer baru dari heartbeat/polling karena status
-          // fisik bisa sementara tertinggal dari command yang baru dikirim.
-          if (isLedOn === defaultLampState && manualOverride) {
+          // Mode dari alat dipakai apa adanya. Dashboard tidak menghitung mode
+          // sendiri selama alat melapor, supaya tidak berbeda dengan alat.
+          const reportedMode = String(data.deviceData.mode || "");
+          setDeviceMode(
+            reportedMode === "SIANG" ? "Siang" : reportedMode === "MALAM" ? "Malam" : null,
+          );
+
+          // Sisa kontrol manual juga dari alat, bukan dari perangkat yang
+          // menekan tombol. Semua perangkat melihat hitungan yang sama.
+          const reportedOverride = Number(data.deviceData.override || 0);
+          if (Number.isFinite(reportedOverride) && reportedOverride > 0) {
+            overrideConfirmed.current = true;
+            setOverrideSeconds(Math.round(reportedOverride));
+            setOverrideSeenAt(Date.now());
+          } else if (overrideConfirmed.current) {
+            overrideConfirmed.current = false;
+            setOverrideSeconds(0);
             if (lampManualOverrideConfirmed.current) {
               notifyLampAutoRestored();
               lampManualOverrideConfirmed.current = false;
             }
-            clearOverride();
           }
-
-          // Setelah override selesai, UI harus langsung menampilkan keadaan
-          // otomatis. Heartbeat perangkat bisa masih membawa state LED lama.
-          const ledStateForUi =
-            Date.now() < lampAutoRestoreSyncUntil.current && !manualOverride
-              ? defaultLampState
-              : isLedOn;
 
           setRealtimeData({
             rtcTime: activeTime,
-            ledStatus: ledStateForUi,
+            ledStatus: isLedOn,
             birdStatus: isBirdActive,
           });
 
           setLastDataTimestamp(Date.now());
           setIsOffline(false);
         } else {
+          setDeviceMode(null);
           setIsOffline(true);
         }
       } catch {
-        if (effectActive) setIsOffline(true);
+        if (effectActive) {
+          setDeviceMode(null);
+          setIsOffline(true);
+        }
       } finally {
         statusRequestInFlight.current = false;
       }
     };
 
+    // Perangkat yang baru dibuka atau kembali ke depan langsung meminta status
+    // terbaru, jadi tidak menunggu putaran polling berikutnya.
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void fetchRealtimeStatus();
+    };
+
     fetchRealtimeStatus();
     const interval = setInterval(fetchRealtimeStatus, 2000);
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    window.addEventListener("focus", refreshOnVisible);
     return () => {
       effectActive = false;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+      window.removeEventListener("focus", refreshOnVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultLampState, manualOverride, isMounted, agropumaSchedule]);
+  }, [defaultLampState, isMounted, agropumaSchedule]);
 
   // Pengecekan timeout offline, sekaligus menghitung umur data terakhir.
   useEffect(() => {
@@ -485,7 +446,7 @@ export default function HomePage() {
           source: "agropuma1-manual-override-v2",
           command: "BIRD",
           parameter: "ON",
-          time: realtimeData.rtcTime || "--:--:--",
+          time: realtimeData.rtcTime || "--:--",
           nextSchedule: getNextBirdScheduleForNotification(),
         }),
       }).catch(() => undefined);
@@ -544,14 +505,15 @@ export default function HomePage() {
 
       if (!acknowledged) throw new Error("Gagal: Alat tidak mengirimkan ACK.");
 
-      if (nextLampState !== defaultLampState) {
-        lampManualOverrideConfirmed.current = true;
-        lampAutoRestoreNotified.current = false;
-        triggerOverride(true);
-      } else {
-        lampManualOverrideConfirmed.current = false;
-        clearOverride();
-      }
+      // Perintah LED manual selalu memulai kontrol manual 1 menit di alat.
+      // Angka ini hanya agar tampilan langsung berubah; heartbeat alat yang
+      // nanti jadi acuan bersama semua perangkat. Nilainya belum dianggap
+      // terkonfirmasi, jadi heartbeat lama yang belum membawa override tidak
+      // bisa memotong hitungan ini.
+      lampManualOverrideConfirmed.current = true;
+      lampAutoRestoreNotified.current = false;
+      setOverrideSeconds(60);
+      setOverrideSeenAt(Date.now());
 
       notifyLampManual(nextLampState, nextLampState === defaultLampState);
 
@@ -742,8 +704,8 @@ export default function HomePage() {
           title={realtimeData.ledStatus ? "Matikan lampu wereng?" : "Nyalakan lampu wereng?"}
           message={
             realtimeData.ledStatus
-              ? "Lampu akan padam. Bila berbeda dari jadwal, alat kembali otomatis setelah 1 menit."
-              : "Lampu akan menyala. Bila berbeda dari jadwal, alat kembali otomatis setelah 1 menit."
+              ? "Lampu akan padam. Alat kembali otomatis setelah 1 menit."
+              : "Lampu akan menyala. Alat kembali otomatis setelah 1 menit."
           }
           confirmText={realtimeData.ledStatus ? "Matikan" : "Nyalakan"}
           cancelText="Batal"
