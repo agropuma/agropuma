@@ -1,26 +1,15 @@
-type ClockSource = "rtc" | "ntp" | "device";
-
 type ModePanelProps = {
   /** Mode yang sedang berlaku. Null hanya sesaat sebelum jam tersedia. */
   mode: "Siang" | "Malam" | null;
-  /** Jam sistem berjalan, bentuk 08:30. */
+  /** Jam WIB berjalan, bentuk 08:30. */
   clock: string;
-  clockSource: ClockSource | null;
   online: boolean;
-  /** Keterangan saat alat tidak melapor, misalnya "Belum pernah terhubung". */
+  /** Keterangan saat alat tidak melapor, misalnya "Terakhir terhubung 5 menit lalu". */
   lastSeen: string;
   override?: {
     remainingSeconds: number;
     showCountdown: boolean;
   } | null;
-};
-
-// Sumber jam ditulis apa adanya: RTC alat, NTP, atau jam ponsel bila keduanya
-// tidak tersedia. Ini urutan yang benar-benar dipakai, bukan hiasan.
-const SOURCE_LABEL: Record<ClockSource, string> = {
-  rtc: "RTC alat",
-  ntp: "NTP",
-  device: "Jam ponsel",
 };
 
 const SUN =
@@ -40,7 +29,6 @@ function countdownText(seconds: number) {
 export default function ModePanel({
   mode,
   clock,
-  clockSource,
   online,
   lastSeen,
   override,
@@ -60,7 +48,7 @@ export default function ModePanel({
               online ? "bg-hero-accent" : "border border-hero-accent"
             }`}
           />
-          {online ? "Terhubung" : "Offline"}
+          {online ? "Terhubung" : "Terakhir terhubung"}
         </span>
       </div>
 
@@ -96,12 +84,12 @@ export default function ModePanel({
             {clock}
           </p>
           <p className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-hero-soft">
-            {clockSource ? SOURCE_LABEL[clockSource] : "\u00a0"}
+            WIB
           </p>
         </div>
       </div>
 
-      {!online && <p className="mt-2 text-[11px] text-hero-soft">{lastSeen}</p>}
+      <p className="mt-2 text-[11px] text-hero-soft">{lastSeen}</p>
 
       {override && (
         <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-hero-line pt-2.5">

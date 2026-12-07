@@ -70,16 +70,16 @@
    perangkat yang sebenarnya dibaca dari RTC, jadi tampilan ikut
    berubah saat alat benar-benar masuk mode malam. */
 [data-mode="night"] {
-  --paper: #101a14;
-  --paper-2: #16241c;
-  --surface: #182a20;
-  --surface-2: #142018;
-  --line: #2b4032;
-  --line-strong: #7b8c7d;
-  --ink: #eef2e4;
-  --ink-soft: #a3b39d;
-  --field: #8cc194;
-  --field-soft: #1e3226;
+  --paper: #16281d;
+  --paper-2: #1c3325;
+  --surface: #1f3829;
+  --surface-2: #1a2e21;
+  --line: #33523d;
+  --line-strong: #8a9c8c;
+  --ink: #edf3e6;
+  --ink-soft: #adc0a7;
+  --field: #9ad3a2;
+  --field-soft: #23402c;
   --straw: #e5b761;
   --clay: #e2907c;
   --action: #8cc194;
@@ -89,11 +89,11 @@
 
   /* Di halaman gelap, instrumen dibuat sedikit lebih terang dari
      kertas supaya tetap terbaca sebagai lapisan atas. */
-  --hero-bg: #1c3226;
-  --hero-ink: #f0f4e6;
-  --hero-soft: #aabc9f;
-  --hero-line: #334f3d;
-  --hero-accent: #e8c473;
+  --hero-bg: #234232;
+  --hero-ink: #f1f6ea;
+  --hero-soft: #b6c9ae;
+  --hero-line: #3a5b45;
+  --hero-accent: #eecb7e;
 }
 
 * {

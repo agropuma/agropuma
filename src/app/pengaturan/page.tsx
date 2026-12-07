@@ -8,6 +8,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import {
   DEFAULT_AGROPUMA_SCHEDULE,
   AGROPUMA_SCHEDULE_STORAGE_KEY,
+  getAgropumaMode,
   type AgropumaSchedule,
 } from "@/lib/agropumaSchedule";
 import { BRANDING } from "@/lib/branding";
@@ -93,6 +94,46 @@ export default function PengaturanPage() {
   const [errorTitle, setErrorTitle] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  // Tema malam harus sama dengan beranda. Alat yang melapor lebih dulu; bila
+  // alat offline atau firmware lama, dipakai jam server dan jadwal tersimpan.
+  const [nightMode, setNightMode] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const sync = async () => {
+      try {
+        const res = await fetch("/api/gateway/status?deviceId=AGROPUMA1", { cache: "no-store" });
+        const data = await res.json();
+        const reported = String(data?.deviceData?.mode || "");
+        if (active && (reported === "SIANG" || reported === "MALAM")) {
+          setNightMode(reported === "MALAM");
+          return;
+        }
+      } catch {
+        // alat belum melapor, lanjut ke jam server
+      }
+
+      try {
+        const res = await fetch("/api/time", { cache: "no-store" });
+        const data = await res.json();
+        if (!active || !data?.epoch) return;
+        const wib = new Date(Number(data.epoch) * 1000 + 7 * 3600_000);
+        const clock = `${String(wib.getUTCHours()).padStart(2, "0")}:${String(wib.getUTCMinutes()).padStart(2, "0")}`;
+        if (active) setNightMode(getAgropumaMode(clock, { dayStart, dayEnd }) === "Malam");
+      } catch {
+        // biarkan tampilan terakhir
+      }
+    };
+
+    void sync();
+    const timer = setInterval(sync, 60000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [dayStart, dayEnd]);
+
   useEffect(() => {
     const saved = localStorage.getItem(AGROPUMA_SCHEDULE_STORAGE_KEY);
     if (saved) {
@@ -149,7 +190,7 @@ export default function PengaturanPage() {
     localStorage.setItem(AGROPUMA_SCHEDULE_STORAGE_KEY, JSON.stringify(schedule));
 
     // Simpan ke server lebih dulu: firmware AGROPUMA1 mengambil jadwal dari sini
-    // setiap 5 menit, jadi perubahan dashboard benar-benar sampai ke alat.
+    // setiap 1 menit, jadi perubahan dashboard benar-benar sampai ke alat.
     try {
       const res = await fetch("/api/agropuma/schedule", {
         method: "POST",
@@ -183,7 +224,7 @@ export default function PengaturanPage() {
   }
 
   return (
-    <main className="app-bg flex min-h-[100dvh] flex-col px-4 pb-4 pt-3">
+    <main data-mode={nightMode ? "night" : "day"} className="app-bg flex min-h-[100dvh] flex-col px-4 pb-4 pt-3">
       <FieldPlots />
 
       <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col">

@@ -4,13 +4,13 @@ import { useState } from "react";
 import MenuSheet from "@/components/MenuSheet";
 
 type AppHeaderProps = {
-  /** Nama halaman yang sedang dibuka. Bukan nama alat. */
+  /** Teks di kanan header: nama produk di beranda, nama halaman di halaman lain. */
   label: string;
 };
 
 /**
- * Header bersama untuk semua halaman. Hanya berisi tombol Menu dan nama
- * halaman, karena dashboard ini melayani satu perangkat saja.
+ * Header bersama untuk semua halaman. Hanya berisi tombol Menu dan satu teks
+ * pendek: nama produk di beranda, nama halaman di halaman lain.
  */
 export default function AppHeader({ label }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);

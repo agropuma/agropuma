@@ -103,7 +103,7 @@ const long scheduleRetryInterval = 20000;
 #define SERIAL_BAUD 115200
 #define GATEWAY_TIMEOUT_MS 60000UL
 
-#define BIRD_REPELLER_DURATION 20000UL
+#define BIRD_REPELLER_DURATION 10000UL
 #define LED_OVERRIDE_DURATION  60000UL
 
 // =====================================================
@@ -116,10 +116,9 @@ int dayStartHour = 6;
 int dayEndHour = 18;
 
 // Pengusir burung:
-// - jam pertama & jam terakhir mode siang (06:00-07:00, 17:00-18:00) -> tiap 8 menit
-// - sisa mode siang (07:00-17:00)                                    -> tiap 15 menit
-// - mode malam (18:00-06:00)                                         -> nonaktif
-#define BIRD_PEAK_INTERVAL_MIN 8
+// - mode siang (06:00-18:00) -> tiap 15 menit, nyala 10 detik
+// - mode malam (18:00-06:00) -> nonaktif
+#define BIRD_PEAK_INTERVAL_MIN 15
 #define BIRD_DAY_INTERVAL_MIN  15
 
 // =====================================================
@@ -221,7 +220,7 @@ void startBirdRepeller() {
   birdRepellerActive = true;
   birdRepellerStart = millis();
 
-  Serial.println("[BIRD REPELLER] AKTIF (Timer 20 Detik Berjalan)...");
+  Serial.println("[BIRD REPELLER] AKTIF (Timer 10 Detik Berjalan)...");
   sendHeartbeatToCloud();
 }
 
@@ -231,7 +230,7 @@ void stopBirdRepeller() {
 
   birdRepellerActive = false;
 
-  Serial.println("[BIRD REPELLER] SELESAI (Auto-OFF 20 Detik)");
+  Serial.println("[BIRD REPELLER] SELESAI (Auto-OFF 10 Detik)");
   sendHeartbeatToCloud();
 }
 
@@ -461,7 +460,7 @@ void checkAutomaticSchedule() {
       if (!birdRepellerActive) {
         startBirdRepeller();
         Serial.printf(
-          "[AUTO] Jadwal Burung %02d:%02d (tiap %d menit, nyala 20 detik)\n",
+          "[AUTO] Jadwal Burung %02d:%02d (tiap %d menit, nyala 10 detik)\n",
           currentHour, currentMinute, interval
         );
       }
@@ -489,17 +488,17 @@ bool executeCommand(String command, String parameter) {
       executed = true;
     }
   } else if (command == "LED") {
-    if (parameter == "ON") {
-      setLED(true);
-      ledOverrideActive = true;
+    if (parameter == "ON" || parameter == "OFF") {
+      bool target = (parameter == "ON");
+      setLED(target);
+
+      // Hitung mundur hanya berlaku bila lampu dipaksa menyimpang dari jadwal.
+      // Menekan tombol untuk kembali ke keadaan otomatis justru mematikan
+      // hitungan, bukan memulai yang baru.
+      bool automaticOn = rtcAvailable && !isDayHour(rtc.now().hour());
+      ledOverrideActive = !(rtcAvailable && target == automaticOn);
       ledOverrideStart = millis();
-      ledOverrideTargetState = true;
-      executed = true;
-    } else if (parameter == "OFF") {
-      setLED(false);
-      ledOverrideActive = true;
-      ledOverrideStart = millis();
-      ledOverrideTargetState = false;
+      ledOverrideTargetState = target;
       executed = true;
     }
   } else if (command == "BUZZER") {

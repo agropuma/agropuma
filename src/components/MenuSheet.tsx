@@ -240,8 +240,13 @@ export default function MenuSheet({ open, onOpenChange }: MenuSheetProps) {
           dragging ? "" : "transition-transform duration-300 ease-out"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <BrandMark />
+        <div className="flex items-start justify-between gap-3 border-b border-line px-4 pb-3.5 pt-4">
+          <div className="min-w-0">
+            <BrandMark className="block text-[21px] tracking-[0.005em]" />
+            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
+              {BRANDING.productLongName}
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
@@ -310,7 +315,11 @@ export default function MenuSheet({ open, onOpenChange }: MenuSheetProps) {
         </nav>
 
         <div className="border-t border-line px-4 py-3">
-          <p className="text-[11.5px] leading-relaxed text-ink-soft">
+          <BrandMark className="block text-[13px]" />
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft">
+            © 2026 {BRANDING.productName}
+          </p>
+          <p className="mt-0.5 text-[10px] leading-relaxed text-ink-soft">
             {BRANDING.productLongName}
           </p>
         </div>

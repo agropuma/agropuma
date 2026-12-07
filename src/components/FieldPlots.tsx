@@ -33,7 +33,7 @@ export default function FieldPlots() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] overflow-hidden"
     >
       <svg
         viewBox="0 0 400 220"

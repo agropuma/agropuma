@@ -353,6 +353,12 @@ export default function HomePage() {
           setIsOffline(false);
         } else {
           setDeviceMode(null);
+          // Alat bisa saja sudah terhubung sebelumnya. Waktu terakhir terlihat
+          // diambil dari server supaya keterangannya bukan "belum pernah".
+          const reportedLastSeen = Number(data.lastSeen || 0);
+          if (Number.isFinite(reportedLastSeen) && reportedLastSeen > 0) {
+            setLastDataTimestamp(reportedLastSeen);
+          }
           setIsOffline(true);
         }
       } catch {
@@ -505,14 +511,13 @@ export default function HomePage() {
 
       if (!acknowledged) throw new Error("Gagal: Alat tidak mengirimkan ACK.");
 
-      // Perintah LED manual selalu memulai kontrol manual 1 menit di alat.
-      // Angka ini hanya agar tampilan langsung berubah; heartbeat alat yang
-      // nanti jadi acuan bersama semua perangkat. Nilainya belum dianggap
-      // terkonfirmasi, jadi heartbeat lama yang belum membawa override tidak
-      // bisa memotong hitungan ini.
-      lampManualOverrideConfirmed.current = true;
+      // Alat hanya memulai hitung mundur bila lampu dipaksa menyimpang dari
+      // jadwal. Mengembalikan lampu ke keadaan otomatis berarti hitungan
+      // langsung berhenti, sama seperti yang dilakukan firmware.
+      const deviatesFromSchedule = nextLampState !== defaultLampState;
+      lampManualOverrideConfirmed.current = deviatesFromSchedule;
       lampAutoRestoreNotified.current = false;
-      setOverrideSeconds(60);
+      setOverrideSeconds(deviatesFromSchedule ? 60 : 0);
       setOverrideSeenAt(Date.now());
 
       notifyLampManual(nextLampState, nextLampState === defaultLampState);
@@ -596,18 +601,21 @@ export default function HomePage() {
 
   return (
     <main
-      data-mode={currentMode === "Malam" && !isOffline ? "night" : "day"}
+      data-mode={
+        currentMode === "Malam" && (deviceMode !== null || systemHourMinute !== null)
+          ? "night"
+          : "day"
+      }
       className="app-bg flex min-h-[100dvh] flex-col px-4 pb-3 pt-3 transition-colors duration-500"
     >
       <FieldPlots />
 
       <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col">
-        <AppHeader label="Beranda" />
+        <AppHeader label="AGROPUMA" />
 
         <ModePanel
           mode={systemHourMinute ? currentMode : null}
           clock={systemClock}
-          clockSource={clockBaseUsed?.source ?? null}
           online={!isOffline}
           lastSeen={lastSeen}
           override={manualOverride ? { remainingSeconds, showCountdown } : null}
@@ -692,7 +700,7 @@ export default function HomePage() {
         <ConfirmModal
           open={showBirdModal}
           title="Jalankan pengusir burung?"
-          message="Pengusir burung berbunyi 20 detik, lalu berhenti sendiri."
+          message="Pengusir burung berbunyi 10 detik, lalu berhenti sendiri."
           confirmText="Jalankan"
           cancelText="Batal"
           onCancel={() => setShowBirdModal(false)}

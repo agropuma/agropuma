@@ -13,14 +13,13 @@ export const DEFAULT_AGROPUMA_SCHEDULE: AgropumaSchedule = {
 };
 
 // Jadwal pengusir burung (harus sama dengan firmware AGROPUMA1):
-// - 06:00 - 07:00 dan 17:00 - 18:00 : nyala tiap 8 menit
-// - 07:00 - 17:00                   : nyala tiap 15 menit
-// - 18:00 - 06:00                   : nonaktif
-// Setiap aktivasi berlangsung 20 detik.
+// - mode siang (06:00 - 18:00) : nyala tiap 15 menit
+// - mode malam (18:00 - 06:00) : nonaktif
+// Setiap aktivasi berlangsung 10 detik, sama dengan tombol manual.
 export const AGROPUMA_BIRD_RULES = {
-  peakIntervalMinutes: 8,
+  peakIntervalMinutes: 15,
   dayIntervalMinutes: 15,
-  durationSeconds: 20,
+  durationSeconds: 10,
 } as const;
 
 export function getAgropumaMode(time: string, schedule: AgropumaSchedule = DEFAULT_AGROPUMA_SCHEDULE): "Siang" | "Malam" {
@@ -57,7 +56,7 @@ export function getBirdIntervalMinutes(
   const startHour = Math.floor(start / 60);
   const lastDayHour = Math.ceil(end / 60) - 1;
 
-  // Jam pertama dan jam terakhir mode siang memakai jadwal padat (8 menit).
+  // Semua jam mode siang memakai interval yang sama.
   if (hour === startHour || hour >= lastDayHour) {
     return AGROPUMA_BIRD_RULES.peakIntervalMinutes;
   }
