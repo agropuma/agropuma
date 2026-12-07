@@ -70,30 +70,40 @@
    perangkat yang sebenarnya dibaca dari RTC, jadi tampilan ikut
    berubah saat alat benar-benar masuk mode malam. */
 [data-mode="night"] {
-  --paper: #16281d;
-  --paper-2: #1c3325;
-  --surface: #1f3829;
-  --surface-2: #1a2e21;
-  --line: #33523d;
-  --line-strong: #8a9c8c;
-  --ink: #edf3e6;
-  --ink-soft: #adc0a7;
-  --field: #9ad3a2;
-  --field-soft: #23402c;
-  --straw: #e5b761;
-  --clay: #e2907c;
-  --action: #8cc194;
-  --action-ink: #0d1f15;
-  --danger: #e2907c;
+  --paper: #0e1f26;
+  --paper-2: #143039;
+  --surface: #1b3d43;
+  --surface-2: #12333b;
+  --line: #2f5960;
+  --line-strong: #86a7ad;
+  --ink: #eaf4f3;
+  --ink-soft: #a7c3c4;
+  --field: #7ad0b0;
+  --field-soft: #1e4a46;
+  --straw: #f0c674;
+  --clay: #e9a488;
+  --action: #7ad0b0;
+  --action-ink: #07231f;
+  --danger: #e9a488;
   --danger-ink: #2a0f0a;
 
-  /* Di halaman gelap, instrumen dibuat sedikit lebih terang dari
-     kertas supaya tetap terbaca sebagai lapisan atas. */
-  --hero-bg: #234232;
-  --hero-ink: #f1f6ea;
-  --hero-soft: #b6c9ae;
-  --hero-line: #3a5b45;
-  --hero-accent: #eecb7e;
+  /* Malam memakai dua keluarga warna: teal dingin untuk bidang, mint dan
+     emas untuk aksen. Ini yang membedakannya dari siang yang hangat. */
+  --hero-bg: #0b1b21;
+  --hero-ink: #f2f8f6;
+  --hero-soft: #a2bfc3;
+  --hero-line: #24444c;
+  --hero-accent: #f3c977;
+}
+
+/* Cahaya bulan di bagian atas, supaya bidang malam tidak terbaca sebagai
+   satu warna rata dari atas sampai bawah. */
+[data-mode="night"].app-bg {
+  background-image: radial-gradient(
+    120% 62% at 50% -8%,
+    #1d4a52 0%,
+    rgba(14, 31, 38, 0) 62%
+  );
 }
 
 * {

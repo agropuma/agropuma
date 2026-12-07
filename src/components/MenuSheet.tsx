@@ -314,12 +314,9 @@ export default function MenuSheet({ open, onOpenChange }: MenuSheetProps) {
           </ul>
         </nav>
 
-        <div className="border-t border-line px-4 py-3">
-          <BrandMark className="block text-[13px]" />
+        <div className="border-t border-line px-4 py-4 text-center">
+          <BrandMark className="block text-[13px] tracking-[0.12em]" />
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-soft">© 2026</p>
-          <p className="mt-0.5 text-[10px] leading-relaxed text-ink-soft">
-            {BRANDING.productLongName}
-          </p>
         </div>
       </div>
     </>
