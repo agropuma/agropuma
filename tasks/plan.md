@@ -459,6 +459,11 @@ fitur berikutnya perlu memangkas sesuatu atau memakai skema partisi lain.
 `override` di heartbeat. Heartbeat dipadatkan ke 10 detik dan jadwal diambil
 tiap 1 menit. Sisa ruang flash 117795 byte.
 
+**Hasil setelah koreksi hitung mundur dan pengusir 10 detik:**
+`Sketch uses 1192957 bytes (91%)`, `Global variables use 55616 bytes (16%)`.
+Tambahan 32 byte karena perintah LED sekarang memeriksa apakah hasilnya sama
+dengan jadwal sebelum memulai hitung mundur.
+
 **Acceptance criteria:**
 - [x] Compile sukses tanpa error
 - [x] Pemakaian flash di bawah 90%
