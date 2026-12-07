@@ -67,3 +67,14 @@ terpasang di meja kerja.
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build`, `arduino-cli compile` semuanya 0
 - [ ] Firmware baru diunggah ke ESP32 lewat Arduino IDE
 - [ ] Dicek pengguna di alat
+
+## Palet malam dan kaki menu (7 Desember)
+
+- [x] Malam tidak lagi satu hijau gelap: kertas teal `#0e1f26`, kartu teal muda `#1b3d43`, instrumen hampir hitam `#0b1b21`
+- [x] Aksen malam memakai mint `#7ad0b0` dan emas `#f0c674`, bukan hijau semua
+- [x] Pendar bulan di bagian atas bidang malam
+- [x] Siang tetap krem hangat `#f5f2e7` dengan hijau tua `#142f1f`
+- [x] Kaki menu hanya AGROPUMA dan © 2026, rata tengah, tanpa nama panjang
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
+- [x] Deploy 47815369907 sukses, CSS produksi memuat `#0e1f26`, `#7ad0b0`, `#f0c674`
+- [ ] Dilihat pengguna di ponsel dan laptop
