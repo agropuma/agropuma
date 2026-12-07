@@ -51,3 +51,19 @@ terpasang di meja kerja.
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build`, `arduino-cli compile` semuanya 0
 - [ ] Firmware baru diunggah ke ESP32 lewat Arduino IDE (USB), belum dikerjakan di sesi ini
 - [ ] Dicek di dua perangkat sekaligus oleh pengguna
+
+## Koreksi tampilan dan logika (7 Desember)
+
+- [x] Hitung mundur manual hanya saat lampu menyimpang dari jadwal
+- [x] Mengembalikan lampu ke keadaan otomatis menghentikan hitung mundur
+- [x] Pengusir burung 10 detik, tiap 15 menit, manual juga 10 detik
+- [x] Header beranda menulis AGROPUMA
+- [x] Panel jam menulis WIB, bukan RTC alat atau NTP
+- [x] Keterangan offline memakai waktu terakhir alat terhubung
+- [x] Menu samping berisi identitas di atas dan copyright di bawah
+- [x] Aksen sawah lebih tinggi (42% menjadi 58%)
+- [x] Palet malam dicerahkan, tetap hijau
+- [x] Halaman Pengaturan ikut mode siang dan malam
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build`, `arduino-cli compile` semuanya 0
+- [ ] Firmware baru diunggah ke ESP32 lewat Arduino IDE
+- [ ] Dicek pengguna di alat
