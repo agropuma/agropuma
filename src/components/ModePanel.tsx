@@ -48,7 +48,7 @@ export default function ModePanel({
               online ? "bg-hero-accent" : "border border-hero-accent"
             }`}
           />
-          {online ? "Terhubung" : "Terakhir terhubung"}
+          {online ? "Terhubung" : "Offline"}
         </span>
       </div>
 
