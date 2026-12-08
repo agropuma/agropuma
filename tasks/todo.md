@@ -87,5 +87,5 @@ terpasang di meja kerja.
 - [x] Firmware baru `firmware/SIHAMA/SIHAMA.ino`, baris pertama LCD menulis SIHAMA
 - [x] Alamat cloud, rute API, dan namespace Preferences tetap agropuma
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
-- [ ] Compile `firmware/SIHAMA/SIHAMA.ino` dan unggah lewat Arduino IDE
+- [x] Compile `firmware/SIHAMA/SIHAMA.ino` dan unggah lewat Arduino IDE
 - [ ] Dicek pengguna di alat dan di layar pameran
