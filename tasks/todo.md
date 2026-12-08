@@ -92,3 +92,14 @@ Pameran selesai, semua dikembalikan ke AGROPUMA.
 - [x] Compile `firmware/SIHAMA/SIHAMA.ino` berhasil (1192957 byte, 91%)
 - [x] Dikembalikan: `productName` AGROPUMA, label alat "AGROPUMA 1", folder `firmware/SIHAMA` dihapus
 - [ ] Firmware `firmware/AGROPUMA/AGROPUMA.ino` diunggah ulang lewat Arduino IDE supaya LCD kembali menulis AGROPUMA
+
+## Keterangan terhubung (8 Desember)
+
+- [x] Saat alat melapor, panel jam menulis "Langsung terhubung ke alat"
+- [x] "Terakhir terhubung ... lalu" hanya muncul saat alat berhenti melapor
+- [x] "Belum pernah terhubung" tetap untuk alat yang belum pernah melapor
+- [x] Ambang offline tidak diubah (server 90 detik, layar 4 detik)
+- [x] Diuji dengan heartbeat lokal: teks panel berubah sesuai keadaan
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
+- [x] Deploy 47999252040 sukses, berkas JS produksi memuat teks baru
+- [ ] Dilihat pengguna saat alat benar-benar online
