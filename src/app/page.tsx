@@ -549,9 +549,11 @@ export default function HomePage() {
       : null;
 
   // Saat alat tidak melapor, yang perlu diketahui hanya apakah pernah
-  // terhubung dan kapan terakhir. Tidak ada angka lain yang ditampilkan.
-  const lastSeen =
-    lastDataTimestamp === 0 || secondsAgo === null
+  // terhubung dan kapan terakhir. Saat alat melapor, jangan dihitung sebagai
+  // "terakhir": itu keadaan sekarang, bukan masa lalu.
+  const lastSeen = !isOffline
+    ? "Langsung terhubung ke alat"
+    : lastDataTimestamp === 0 || secondsAgo === null
       ? "Belum pernah terhubung"
       : `Terakhir terhubung ${ageText(secondsAgo)} lalu`;
 

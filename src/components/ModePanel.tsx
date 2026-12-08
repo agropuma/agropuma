@@ -4,7 +4,8 @@ type ModePanelProps = {
   /** Jam WIB berjalan, bentuk 08:30. */
   clock: string;
   online: boolean;
-  /** Keterangan saat alat tidak melapor, misalnya "Terakhir terhubung 5 menit lalu". */
+  /** Keterangan keadaan alat: "Langsung terhubung ke alat" saat melapor,
+   * atau "Terakhir terhubung 5 menit lalu" saat tidak melapor. */
   lastSeen: string;
   override?: {
     remainingSeconds: number;
