@@ -243,7 +243,7 @@ export default function MenuSheet({ open, onOpenChange }: MenuSheetProps) {
         <div className="flex items-start justify-between gap-3 border-b border-line px-4 pb-3.5 pt-4">
           <div className="min-w-0">
             <BrandMark className="block text-[21px] tracking-[0.005em]" />
-            <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
+            <p className="mt-1.5 text-balance text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
               {BRANDING.productLongName}
             </p>
           </div>

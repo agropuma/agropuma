@@ -9,8 +9,8 @@ export type Branding = {
 };
 
 export const BRANDING: Branding = {
-  productName: "AGROPUMA",
-  productLongName: "Agrotech Pengusir Hama",
+  productName: "SIPADU",
+  productLongName: "Sinergi Cahaya dan Gerak untuk Perlindungan Tanaman Padi",
   description:
     "Pantau dan kendalikan pengusir burung serta lampu wereng dari satu layar.",
   telegramUrl: "",

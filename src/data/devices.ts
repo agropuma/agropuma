@@ -1,5 +1,5 @@
 // Daftar perangkat yang dilayani dashboard ini.
-// Tambah entri baru di sini bila nanti ada AGROPUMA 2.
+// Tambah entri baru di sini bila nanti ada SIPADU 2.
 //
 // `id` adalah kunci protokol: firmware mengirim deviceId "AGROPUMA1" di setiap
 // heartbeat. Jangan diubah, atau alat tidak lagi dikenali server.
@@ -13,7 +13,8 @@ export type AgropumaDevice = {
 export const agropumaDevices: AgropumaDevice[] = [
   {
     id: "AGROPUMA1",
-    name: "AGROPUMA 1",
+    // Nama tampilan. `id` tetap AGROPUMA1 karena itu kunci protokol firmware.
+    name: "SIPADU 1",
     field: "Sawah 1",
   },
 ];
