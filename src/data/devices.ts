@@ -13,8 +13,7 @@ export type AgropumaDevice = {
 export const agropumaDevices: AgropumaDevice[] = [
   {
     id: "AGROPUMA1",
-    // SEMENTARA pameran: label layar memakai SIHAMA. `id` tetap AGROPUMA1.
-    name: "SIHAMA 1",
+    name: "AGROPUMA 1",
     field: "Sawah 1",
   },
 ];

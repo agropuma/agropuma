@@ -81,11 +81,14 @@ terpasang di meja kerja.
 
 ## Nama SIHAMA untuk pameran (sementara)
 
-- [x] `BRANDING.productName` menjadi SIHAMA, judul tab ikut berubah
+Pameran selesai, semua dikembalikan ke AGROPUMA.
+
+- [x] `BRANDING.productName` menjadi SIHAMA saat pameran, judul tab ikut berubah
 - [x] Header beranda membaca `BRANDING`, tidak lagi tulisan tetap
-- [x] Nama alat di toast menjadi "SIHAMA 1", `id` tetap `AGROPUMA1`
+- [x] Nama alat di toast menjadi "SIHAMA 1" saat pameran, `id` tetap `AGROPUMA1`
 - [x] Firmware baru `firmware/SIHAMA/SIHAMA.ino`, baris pertama LCD menulis SIHAMA
 - [x] Alamat cloud, rute API, dan namespace Preferences tetap agropuma
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
-- [x] Compile `firmware/SIHAMA/SIHAMA.ino` dan unggah lewat Arduino IDE
-- [ ] Dicek pengguna di alat dan di layar pameran
+- [x] Compile `firmware/SIHAMA/SIHAMA.ino` berhasil (1192957 byte, 91%)
+- [x] Dikembalikan: `productName` AGROPUMA, label alat "AGROPUMA 1", folder `firmware/SIHAMA` dihapus
+- [ ] Firmware `firmware/AGROPUMA/AGROPUMA.ino` diunggah ulang lewat Arduino IDE supaya LCD kembali menulis AGROPUMA
