@@ -9,6 +9,7 @@ import ModePanel from "@/components/ModePanel";
 import MonitorRow from "@/components/MonitorRow";
 import ManualActions from "@/components/ManualActions";
 import FieldPlots from "@/components/FieldPlots";
+import { BRANDING } from "@/lib/branding";
 import { parseDeviceRtc, formatWibClock } from "@/lib/agropumaClock";
 import { primaryDevice } from "@/data/devices";
 import {
@@ -611,7 +612,7 @@ export default function HomePage() {
       <FieldPlots />
 
       <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col">
-        <AppHeader label="AGROPUMA" />
+        <AppHeader label={BRANDING.productName} />
 
         <ModePanel
           mode={systemHourMinute ? currentMode : null}

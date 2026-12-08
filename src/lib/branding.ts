@@ -8,8 +8,10 @@ export type Branding = {
   telegramUrl: string;
 };
 
+// SEMENTARA: nama tampilan dipakai untuk pameran. Kembalikan ke "AGROPUMA"
+// setelah acara selesai. Alamat, deviceId, dan nama kunci tidak ikut berubah.
 export const BRANDING: Branding = {
-  productName: "AGROPUMA",
+  productName: "SIHAMA",
   productLongName: "Agrotech Pengusir Hama",
   description:
     "Pantau dan kendalikan pengusir burung serta lampu wereng dari satu layar.",
