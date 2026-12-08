@@ -103,3 +103,16 @@ Pameran selesai, semua dikembalikan ke AGROPUMA.
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
 - [x] Deploy 47999252040 sukses, berkas JS produksi memuat teks baru
 - [ ] Dilihat pengguna saat alat benar-benar online
+
+## Nama SIPADU (8 Desember)
+
+- [x] `productName` SIPADU, `productLongName` "Sinergi Cahaya dan Gerak untuk Perlindungan Tanaman Padi"
+- [x] Header, menu, kaki menu, dan judul tab ikut berubah
+- [x] Kalimat kepanjangan di menu dibuat rata dua baris (`text-balance`)
+- [x] Label alat di toast menjadi "SIPADU 1", `id` tetap `AGROPUMA1`
+- [x] LCD firmware di repo menulis SIPADU, sesuai yang sudah terpasang di alat
+- [x] Alamat web, rute API, dan kunci penyimpanan tetap agropuma
+- [x] Kredensial WiFi lokal tidak dicatat di git (repo publik)
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
+- [x] Deploy 48038303537 dan 48038512961 sukses, produksi memuat SIPADU
+- [ ] Dilihat pengguna di ponsel
