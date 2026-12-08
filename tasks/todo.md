@@ -78,3 +78,14 @@ terpasang di meja kerja.
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
 - [x] Deploy 47815369907 sukses, CSS produksi memuat `#0e1f26`, `#7ad0b0`, `#f0c674`
 - [ ] Dilihat pengguna di ponsel dan laptop
+
+## Nama SIHAMA untuk pameran (sementara)
+
+- [x] `BRANDING.productName` menjadi SIHAMA, judul tab ikut berubah
+- [x] Header beranda membaca `BRANDING`, tidak lagi tulisan tetap
+- [x] Nama alat di toast menjadi "SIHAMA 1", `id` tetap `AGROPUMA1`
+- [x] Firmware baru `firmware/SIHAMA/SIHAMA.ino`, baris pertama LCD menulis SIHAMA
+- [x] Alamat cloud, rute API, dan namespace Preferences tetap agropuma
+- [x] `npx tsc --noEmit`, `npm run lint`, `npm run build` semuanya 0
+- [ ] Compile `firmware/SIHAMA/SIHAMA.ino` dan unggah lewat Arduino IDE
+- [ ] Dicek pengguna di alat dan di layar pameran
