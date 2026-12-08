@@ -810,7 +810,7 @@ void lcdBegin() {
   lcdReady = true;
   Serial.printf("[LCD] Ditemukan di 0x%02X\n", addr);
 
-  lcdWriteRow(0, "      AGROPUMA      ");
+  lcdWriteRow(0, "      SIPADU      ");
   lcdWriteRow(1, "  LCD 20x4 siap");
   lcdWriteRow(2, "  Menampilkan status");
   lcdWriteRow(3, "  Kendali dari web");
@@ -858,7 +858,7 @@ void renderLcd() {
   } else if (millis() - lastGatewayRx > GATEWAY_TIMEOUT_MS) {
     lcdWriteRow(0, "Server tidak jawab");
   } else {
-    lcdWriteRow(0, "      AGROPUMA      ");
+    lcdWriteRow(0, "      SIPADU      ");
   }
 
   // Baris 2: mode dan jam.
