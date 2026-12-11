@@ -16,20 +16,46 @@ function timeToMinutes(value: string): number | null {
 
 export function isValidAgropumaSchedule(value: unknown): value is AgropumaSchedule {
   if (!value || typeof value !== "object") return false;
-  const { dayStart, dayEnd } = value as Partial<AgropumaSchedule>;
+  const { dayStart, dayEnd, offEnabled, offStart, offEnd } = value as Partial<AgropumaSchedule>;
   if (typeof dayStart !== "string" || typeof dayEnd !== "string") return false;
 
   const start = timeToMinutes(dayStart);
   const end = timeToMinutes(dayEnd);
-  if (start === null || end === null) return false;
-  return start < end;
+  if (start === null || end === null || start === end) return false;
+
+  if (!offEnabled) {
+    return start < end;
+  }
+
+  if (typeof offStart !== "string" || typeof offEnd !== "string") return false;
+  const offS = timeToMinutes(offStart);
+  const offE = timeToMinutes(offEnd);
+  if (offS === null || offE === null || offS === offE) return false;
+
+  // Pastikan rentang Siang dan Mati Total tidak bertabrakan dalam siklus 24 jam.
+  for (let m = 0; m < 1440; m++) {
+    const inDay = start < end ? m >= start && m < end : m >= start || m < end;
+    const inOff = offS < offE ? m >= offS && m < offE : m >= offS || m < offE;
+    if (inDay && inOff) return false;
+  }
+  return true;
+}
+
+function normalizeSchedule(value: Partial<AgropumaSchedule>): AgropumaSchedule {
+  return {
+    dayStart: value.dayStart ?? DEFAULT_AGROPUMA_SCHEDULE.dayStart,
+    dayEnd: value.dayEnd ?? DEFAULT_AGROPUMA_SCHEDULE.dayEnd,
+    offEnabled: Boolean(value.offEnabled),
+    offStart: value.offStart ?? DEFAULT_AGROPUMA_SCHEDULE.offStart,
+    offEnd: value.offEnd ?? DEFAULT_AGROPUMA_SCHEDULE.offEnd,
+  };
 }
 
 export async function readAgropumaSchedule(): Promise<AgropumaSchedule> {
   if (!db) {
     const value = await readLocal<Record<string, unknown>>(["settings", "agropuma", "schedule"]);
     if (!isValidAgropumaSchedule(value)) return DEFAULT_AGROPUMA_SCHEDULE;
-    return { dayStart: value.dayStart, dayEnd: value.dayEnd };
+    return normalizeSchedule(value);
   }
 
   try {
@@ -39,25 +65,24 @@ export async function readAgropumaSchedule(): Promise<AgropumaSchedule> {
     const value = snapshot.val();
     if (!isValidAgropumaSchedule(value)) return DEFAULT_AGROPUMA_SCHEDULE;
 
-    return { dayStart: value.dayStart, dayEnd: value.dayEnd };
+    return normalizeSchedule(value);
   } catch {
     return DEFAULT_AGROPUMA_SCHEDULE;
   }
 }
 
 export async function writeAgropumaSchedule(schedule: AgropumaSchedule) {
+  const normalized = normalizeSchedule(schedule);
   if (!db) {
     await setLocal(["settings", "agropuma", "schedule"], {
-      dayStart: schedule.dayStart,
-      dayEnd: schedule.dayEnd,
+      ...normalized,
       updatedAt: Date.now(),
     });
     return;
   }
 
   await set(ref(db, SCHEDULE_PATH), {
-    dayStart: schedule.dayStart,
-    dayEnd: schedule.dayEnd,
+    ...normalized,
     updatedAt: serverTimestamp(),
   });
 }

@@ -28,7 +28,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const schedule = { dayStart: body.dayStart, dayEnd: body.dayEnd };
+  const schedule = {
+    dayStart: body.dayStart,
+    dayEnd: body.dayEnd,
+    offEnabled: Boolean(body.offEnabled),
+    offStart: body.offStart ?? "00:00",
+    offEnd: body.offEnd ?? "05:30",
+  };
 
   try {
     await writeAgropumaSchedule(schedule);

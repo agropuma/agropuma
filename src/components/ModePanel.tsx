@@ -1,6 +1,8 @@
+import type { AgropumaMode } from "@/lib/agropumaSchedule";
+
 type ModePanelProps = {
   /** Mode yang sedang berlaku. Null hanya sesaat sebelum jam tersedia. */
-  mode: "Siang" | "Malam" | null;
+  mode: AgropumaMode | null;
   /** Jam WIB berjalan, bentuk 08:30. */
   clock: string;
   online: boolean;
@@ -16,6 +18,7 @@ type ModePanelProps = {
 const SUN =
   "M10 4.6v1.6M13.8 6.2l-1.1 1.1M15.4 10h-1.6M6.2 6.2l1.1 1.1M4.6 10h1.6M10 7.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2";
 const MOON = "M12.6 5.1a5.4 5.4 0 1 0 2.5 9.6 6.2 6.2 0 0 1-2.5-9.6Z";
+const POWER_OFF = "M10 4.5v4.5M6.8 6.4a5.2 5.2 0 1 0 6.4 0";
 
 function countdownText(seconds: number) {
   const minutes = Math.floor(seconds / 60);
@@ -65,7 +68,7 @@ export default function ModePanel({
               aria-hidden="true"
             >
               <path
-                d={mode === "Malam" ? MOON : SUN}
+                d={mode === "Mati Total" ? POWER_OFF : mode === "Malam" ? MOON : SUN}
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"

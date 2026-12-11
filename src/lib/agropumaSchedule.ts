@@ -3,13 +3,21 @@ export const AGROPUMA_SCHEDULE_STORAGE_KEY = "agropuma_mode_schedule_v2";
 export type AgropumaSchedule = {
   dayStart: string;
   dayEnd: string;
+  offEnabled?: boolean;
+  offStart?: string;
+  offEnd?: string;
 };
 
-// Default: Mode Siang 06:00 - 18:00, Mode Malam 18:00 - 06:00.
+export type AgropumaMode = "Siang" | "Malam" | "Mati Total";
+
+// Default: Mode Siang 06:00 - 18:00, Mode Malam 18:00 - 06:00, Mati Total nonaktif.
 // Nilai ini bisa diubah lewat halaman Pengaturan > Jam Mode Sistem.
 export const DEFAULT_AGROPUMA_SCHEDULE: AgropumaSchedule = {
   dayStart: "06:00",
   dayEnd: "18:00",
+  offEnabled: false,
+  offStart: "00:00",
+  offEnd: "05:30",
 };
 
 // Jadwal pengusir burung (harus sama dengan firmware AGROPUMA1):
@@ -22,15 +30,32 @@ export const AGROPUMA_BIRD_RULES = {
   durationSeconds: 10,
 } as const;
 
-export function getAgropumaMode(time: string, schedule: AgropumaSchedule = DEFAULT_AGROPUMA_SCHEDULE): "Siang" | "Malam" {
+export function isMinuteInRange(minute: number, start: number, end: number): boolean {
+  if (start === end) return false;
+  if (start < end) return minute >= start && minute < end;
+  return minute >= start || minute < end;
+}
+
+export function getAgropumaMode(
+  time: string,
+  schedule: AgropumaSchedule = DEFAULT_AGROPUMA_SCHEDULE,
+): AgropumaMode {
   const current = timeToMinutes(time);
   const start = timeToMinutes(schedule.dayStart);
   const end = timeToMinutes(schedule.dayEnd);
 
   // Data RTC/jadwal yang tidak valid tidak boleh dianggap sebagai Siang.
-  if (current === null || start === null || end === null || start >= end) return "Malam";
+  if (current === null || start === null || end === null || start === end) return "Malam";
 
-  return current >= start && current < end ? "Siang" : "Malam";
+  if (schedule.offEnabled && schedule.offStart && schedule.offEnd) {
+    const offS = timeToMinutes(schedule.offStart);
+    const offE = timeToMinutes(schedule.offEnd);
+    if (offS !== null && offE !== null && offS !== offE && isMinuteInRange(current, offS, offE)) {
+      return "Mati Total";
+    }
+  }
+
+  return isMinuteInRange(current, start, end) ? "Siang" : "Malam";
 }
 
 export function extractRtcClock(value: string): string | null {

@@ -17,6 +17,7 @@ import {
   getNextBirdClock,
   getAgropumaMode,
   AGROPUMA_SCHEDULE_STORAGE_KEY,
+  type AgropumaMode,
   type AgropumaSchedule,
 } from "@/lib/agropumaSchedule";
 
@@ -68,7 +69,7 @@ export default function HomePage() {
   // Mode dan sisa kontrol manual berasal dari heartbeat alat, bukan dari
   // hitungan atau cache perangkat yang sedang dibuka. Karena itu semua
   // perangkat menampilkan nilai yang sama.
-  const [deviceMode, setDeviceMode] = useState<"Siang" | "Malam" | null>(null);
+  const [deviceMode, setDeviceMode] = useState<AgropumaMode | null>(null);
   const [overrideSeconds, setOverrideSeconds] = useState(0);
   const [overrideSeenAt, setOverrideSeenAt] = useState(0);
   const overrideConfirmed = useRef(false);
@@ -325,7 +326,13 @@ export default function HomePage() {
           // sendiri selama alat melapor, supaya tidak berbeda dengan alat.
           const reportedMode = String(data.deviceData.mode || "");
           setDeviceMode(
-            reportedMode === "SIANG" ? "Siang" : reportedMode === "MALAM" ? "Malam" : null,
+            reportedMode === "SIANG"
+              ? "Siang"
+              : reportedMode === "MALAM"
+                ? "Malam"
+                : reportedMode === "MATI_TOTAL"
+                  ? "Mati Total"
+                  : null,
           );
 
           // Sisa kontrol manual juga dari alat, bukan dari perangkat yang
@@ -573,14 +580,18 @@ export default function HomePage() {
   const birdDetail = isOffline
     ? currentMode === "Siang"
       ? "Aktif berkala mengikuti jadwal alat"
-      : "Aktif lagi saat mode siang"
+      : currentMode === "Mati Total"
+        ? "Nonaktif selama mode mati total"
+        : "Aktif lagi saat mode siang"
     : realtimeData.birdStatus
       ? "Berbunyi sekarang, berhenti sendiri"
       : currentMode === "Siang"
         ? nextBirdClock === "--:--"
           ? "Menunggu jadwal berikutnya"
           : `Berbunyi lagi ${nextBirdClock}`
-        : `Aktif lagi ${agropumaSchedule.dayStart}`;
+        : currentMode === "Mati Total"
+          ? `Nonaktif, aktif lagi ${agropumaSchedule.dayStart}`
+          : `Aktif lagi ${agropumaSchedule.dayStart}`;
 
   const lampState = isOffline
     ? undefined
@@ -591,21 +602,27 @@ export default function HomePage() {
   const lampDetail = isOffline
     ? currentMode === "Malam"
       ? "Menyala mengikuti jadwal alat"
-      : "Menyala nanti saat mode malam"
+      : currentMode === "Mati Total"
+        ? "Padam selama mode mati total"
+        : "Menyala nanti saat mode malam"
     : manualOverride
       ? "Kontrol manual, kembali otomatis"
       : currentMode === "Malam"
         ? realtimeData.ledStatus
           ? "Mengikuti mode malam"
           : "Seharusnya menyala di mode malam"
-        : realtimeData.ledStatus
-          ? "Menyala di luar jadwal"
-          : `Menyala nanti ${agropumaSchedule.dayEnd}`;
+        : currentMode === "Mati Total"
+          ? realtimeData.ledStatus
+            ? "Menyala di luar jadwal"
+            : "Padam selama mode mati total"
+          : realtimeData.ledStatus
+            ? "Menyala di luar jadwal"
+            : `Menyala nanti ${agropumaSchedule.dayEnd}`;
 
   return (
     <main
       data-mode={
-        currentMode === "Malam" && (deviceMode !== null || systemHourMinute !== null)
+        currentMode !== "Siang" && (deviceMode !== null || systemHourMinute !== null)
           ? "night"
           : "day"
       }

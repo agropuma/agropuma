@@ -13,20 +13,49 @@ import {
 } from "@/lib/agropumaSchedule";
 import { BRANDING } from "@/lib/branding";
 
-// Pilihan jam bulat. Dipakai select, bukan input time bawaan, karena input time
-// mengikuti locale browser dan bisa tampil sebagai 06:00 AM. Menit tidak
-// ditawarkan karena firmware hanya membaca dua digit jam, jadi 06:30 akan
-// dijalankan alat sebagai 06:00.
-const TIME_OPTIONS = Array.from(
-  { length: 24 },
-  (_, hour) => `${String(hour).padStart(2, "0")}:00`,
-);
+// Pilihan jam kelipatan 30 menit (00:00, 00:30, ..., 23:30) agar mudah
+// dipilih di ponsel tanpa mengetik dan tetap mendukung jadwal seperti 05:30.
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
+  const hour = Math.floor(index / 2);
+  const minute = index % 2 === 0 ? "00" : "30";
+  return `${String(hour).padStart(2, "0")}:${minute}`;
+});
 
-// Jadwal lama bisa berisi menit. Dibulatkan ke jam supaya dashboard dan alat
-// menampilkan waktu yang sama.
-function hourValue(value: string) {
-  const hour = value.slice(0, 2);
-  return /^([01]\d|2[0-3])$/.test(hour) ? `${hour}:00` : value;
+function timeToMinutes(value: string): number | null {
+  const match = value.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function hasScheduleConflict(
+  dayStart: string,
+  dayEnd: string,
+  offEnabled: boolean,
+  offStart: string,
+  offEnd: string,
+): string | null {
+  const s = timeToMinutes(dayStart);
+  const e = timeToMinutes(dayEnd);
+  if (s === null || e === null || s === e) {
+    return "Jam mulai dan selesai mode siang tidak boleh sama.";
+  }
+  if (!offEnabled) {
+    if (s >= e) return "Jam selesai mode siang harus lebih besar daripada jam mulai.";
+    return null;
+  }
+  const os = timeToMinutes(offStart);
+  const oe = timeToMinutes(offEnd);
+  if (os === null || oe === null || os === oe) {
+    return "Jam mulai dan selesai mode mati total tidak boleh sama.";
+  }
+  for (let m = 0; m < 1440; m++) {
+    const inDay = s < e ? m >= s && m < e : m >= s || m < e;
+    const inOff = os < oe ? m >= os && m < oe : m >= os || m < oe;
+    if (inDay && inOff) {
+      return "Jam mode siang dan mode mati total bertabrakan. Sesuaikan agar tidak tumpang tindih.";
+    }
+  }
+  return null;
 }
 
 // Nilai dari server bisa saja di luar daftar, jadi tetap ditampilkan agar
@@ -85,8 +114,13 @@ function TimeSelect({ id, label, value, onChange }: TimeSelectProps) {
 export default function PengaturanPage() {
   const [dayStart, setDayStart] = useState(DEFAULT_AGROPUMA_SCHEDULE.dayStart);
   const [dayEnd, setDayEnd] = useState(DEFAULT_AGROPUMA_SCHEDULE.dayEnd);
+  const [offEnabled, setOffEnabled] = useState(Boolean(DEFAULT_AGROPUMA_SCHEDULE.offEnabled));
+  const [offStart, setOffStart] = useState(DEFAULT_AGROPUMA_SCHEDULE.offStart ?? "00:00");
+  const [offEnd, setOffEnd] = useState(DEFAULT_AGROPUMA_SCHEDULE.offEnd ?? "05:30");
+
   const nightStart = dayEnd;
-  const nightEnd = dayStart;
+  const nightEnd = offEnabled ? offStart : dayStart;
+  const conflictMessage = hasScheduleConflict(dayStart, dayEnd, offEnabled, offStart, offEnd);
 
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -106,8 +140,8 @@ export default function PengaturanPage() {
         const res = await fetch("/api/gateway/status?deviceId=AGROPUMA1", { cache: "no-store" });
         const data = await res.json();
         const reported = String(data?.deviceData?.mode || "");
-        if (active && (reported === "SIANG" || reported === "MALAM")) {
-          setNightMode(reported === "MALAM");
+        if (active && (reported === "SIANG" || reported === "MALAM" || reported === "MATI_TOTAL")) {
+          setNightMode(reported === "MALAM" || reported === "MATI_TOTAL");
           return;
         }
       } catch {
@@ -120,7 +154,16 @@ export default function PengaturanPage() {
         if (!active || !data?.epoch) return;
         const wib = new Date(Number(data.epoch) * 1000 + 7 * 3600_000);
         const clock = `${String(wib.getUTCHours()).padStart(2, "0")}:${String(wib.getUTCMinutes()).padStart(2, "0")}`;
-        if (active) setNightMode(getAgropumaMode(clock, { dayStart, dayEnd }) === "Malam");
+        if (active) {
+          const mode = getAgropumaMode(clock, {
+            dayStart,
+            dayEnd,
+            offEnabled,
+            offStart,
+            offEnd,
+          });
+          setNightMode(mode !== "Siang");
+        }
       } catch {
         // biarkan tampilan terakhir
       }
@@ -132,7 +175,7 @@ export default function PengaturanPage() {
       active = false;
       clearInterval(timer);
     };
-  }, [dayStart, dayEnd]);
+  }, [dayStart, dayEnd, offEnabled, offStart, offEnd]);
 
   useEffect(() => {
     const saved = localStorage.getItem(AGROPUMA_SCHEDULE_STORAGE_KEY);
@@ -141,8 +184,11 @@ export default function PengaturanPage() {
         const schedule = JSON.parse(saved) as AgropumaSchedule;
         if (schedule.dayStart && schedule.dayEnd) {
           // eslint-disable-next-line react-hooks/set-state-in-effect
-          setDayStart(hourValue(schedule.dayStart));
-          setDayEnd(hourValue(schedule.dayEnd));
+          setDayStart(schedule.dayStart);
+          setDayEnd(schedule.dayEnd);
+          setOffEnabled(Boolean(schedule.offEnabled));
+          if (schedule.offStart) setOffStart(schedule.offStart);
+          if (schedule.offEnd) setOffEnd(schedule.offEnd);
         }
       } catch {
         // abaikan data rusak
@@ -155,8 +201,11 @@ export default function PengaturanPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && data.schedule?.dayStart && data.schedule?.dayEnd) {
-          setDayStart(hourValue(data.schedule.dayStart));
-          setDayEnd(hourValue(data.schedule.dayEnd));
+          setDayStart(data.schedule.dayStart);
+          setDayEnd(data.schedule.dayEnd);
+          setOffEnabled(Boolean(data.schedule.offEnabled));
+          if (data.schedule.offStart) setOffStart(data.schedule.offStart);
+          if (data.schedule.offEnd) setOffEnd(data.schedule.offEnd);
           localStorage.setItem(
             AGROPUMA_SCHEDULE_STORAGE_KEY,
             JSON.stringify(data.schedule),
@@ -167,16 +216,9 @@ export default function PengaturanPage() {
   }, []);
 
   function handleSave() {
-    if (dayStart.trim() === "" || dayEnd.trim() === "") {
-      setErrorTitle("Data belum lengkap");
-      setErrorMessage("Jam mode siang harus diisi.");
-      setShowError(true);
-      return;
-    }
-
-    if (dayStart.replace(":", "") >= dayEnd.replace(":", "")) {
-      setErrorTitle("Jam tidak valid");
-      setErrorMessage("Jam selesai mode siang harus lebih besar daripada jam mulai.");
+    if (conflictMessage) {
+      setErrorTitle("Jadwal bertabrakan");
+      setErrorMessage(conflictMessage);
       setShowError(true);
       return;
     }
@@ -186,7 +228,13 @@ export default function PengaturanPage() {
 
   async function confirmSave() {
     setShowConfirm(false);
-    const schedule: AgropumaSchedule = { dayStart, dayEnd };
+    const schedule: AgropumaSchedule = {
+      dayStart,
+      dayEnd,
+      offEnabled,
+      offStart,
+      offEnd,
+    };
     localStorage.setItem(AGROPUMA_SCHEDULE_STORAGE_KEY, JSON.stringify(schedule));
 
     // Simpan ke server lebih dulu: firmware AGROPUMA1 mengambil jadwal dari sini
@@ -216,7 +264,9 @@ export default function PengaturanPage() {
       body: JSON.stringify({
         device: BRANDING.productName,
         setting: "JAM_MODE",
-        details: `Mode Siang: <b>${dayStart} - ${dayEnd}</b>\nMode Malam: <b>${dayEnd} - ${dayStart}</b>`,
+        details: offEnabled
+          ? `Mode Siang: <b>${dayStart} - ${dayEnd}</b>\nMode Malam: <b>${nightStart} - ${nightEnd}</b>\nMode Mati Total: <b>${offStart} - ${offEnd}</b>`
+          : `Mode Siang: <b>${dayStart} - ${dayEnd}</b>\nMode Malam: <b>${dayEnd} - ${dayStart}</b>`,
       }),
     }).catch(() => undefined);
 
@@ -248,6 +298,54 @@ export default function PengaturanPage() {
             Jam mode sistem
           </h1>
 
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3.5">
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-bold text-ink">Mode mati total</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-soft">
+                Alat nonaktif penuh di luar siang dan malam
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={offEnabled}
+              onClick={() => setOffEnabled((prev) => !prev)}
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition ${
+                offEnabled ? "border-field bg-field" : "border-line-strong bg-paper-2"
+              }`}
+            >
+              <span
+                className={`inline-block h-5 w-5 rounded-full bg-surface transition-transform ${
+                  offEnabled ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+
+          {offEnabled && (
+            <div className="mt-3.5 border-t border-line pt-3.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[13.5px] font-bold text-ink">Mode mati total</h2>
+                <span className="text-[11px] text-ink-soft">Lampu & pengusir mati</span>
+              </div>
+
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <TimeSelect
+                  id="off-start"
+                  label="Mulai"
+                  value={offStart}
+                  onChange={setOffStart}
+                />
+                <TimeSelect
+                  id="off-end"
+                  label="Selesai"
+                  value={offEnd}
+                  onChange={setOffEnd}
+                />
+              </div>
+            </div>
+          )}
+
           <div className="mt-4 border-t border-line pt-3.5">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="text-[13.5px] font-bold text-ink">Mode siang</h2>
@@ -274,7 +372,7 @@ export default function PengaturanPage() {
             <div className="min-w-0">
               <p className="text-[13.5px] font-bold text-ink">Mode malam</p>
               <p className="mt-0.5 text-[11px] leading-snug text-ink-soft">
-                Kebalikan mode siang
+                {offEnabled ? "Otomatis di antara siang dan mati total" : "Kebalikan mode siang"}
               </p>
             </div>
             <p className="tnum shrink-0 text-[14px] font-bold text-ink-soft">
@@ -285,6 +383,11 @@ export default function PengaturanPage() {
               {nightEnd}
             </p>
           </div>
+          {conflictMessage && (
+            <p className="mt-3 rounded-control border border-danger/40 bg-danger/10 px-3 py-2 text-[12px] font-medium text-danger">
+              {conflictMessage}
+            </p>
+          )}
         </section>
 
         <button
